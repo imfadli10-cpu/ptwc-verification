@@ -29,47 +29,23 @@ if (!dir.exists(file.path(root, "data"))) stop("Run from the project root folder
 proc <- file.path(root, "data", "processed")
 tab_dir <- file.path(root, "output", "tables"); dir.create(tab_dir, recursive = TRUE, showWarnings = FALSE)
 B <- 10000L
+source(file.path(root, "R", "functions_correction.R"))
 set.seed(20261201)
 
 vt <- fread(file.path(proc, "verification.csv"))
 ru <- fread(file.path(proc, "ncei_runups.csv"))
-ru <- ru[type == 2 & !is.na(region) & region != ""]
-gauges <- ru[, .(h = max(height_m)), by = .(event_id, region, location)]          # one value per gauge
-ng <- gauges[, .(n_gauges = .N), by = .(event_id, region)]
+smp <- build_sampling(vt, ru)
+sp <- smp$sp; qmat <- smp$qmat; K <- smp$K
 
 # ---- verification pairs (threat forecasts with tide-gauge data) -----------------------------
 d <- merge(vt[!is.na(fc_first) & fc_first >= 1 & !is.na(obs_cat_tg),
               .(event_id, region, fc_first, hit = as.integer(obs_cat_tg >= 1))],
-           ng, by = c("event_id", "region"))
+           smp$ng, by = c("event_id", "region"))
 d[, fc_class := fifelse(fc_first >= 2, ">= 1 m", "0.3-1 m")]
-
-# ---- sampling pairs -------------------------------------------------------------------------
-sp <- merge(gauges, vt[!is.na(fc_first), .(event_id, region)], by = c("event_id", "region"))
-sp <- sp[, .(n_g = .N, m_below = sum(h < 0.3), hmax = max(h)), by = .(event_id, region)][n_g >= 5 & hmax >= 0.3]
-K <- max(sp$n_g)
-qmat <- sapply(seq_len(K), function(k) ifelse(sp$n_g >= k, choose(sp$m_below, k) / choose(sp$n_g, k), NA_real_))
-q_of <- function(rows) {
-  q <- colMeans(qmat[rows, , drop = FALSE], na.rm = TRUE)
-  q[!is.finite(q)] <- 0
-  cummin(q)                                   # q(k) cannot increase with k
-}
-
-# ---- maximum-likelihood pi ------------------------------------------------------------------
-mle_pi <- function(hit, q) {
-  if (!length(hit)) return(NA_real_)
-  nll <- function(p) -sum(hit * log(p * (1 - q)) + (1 - hit) * log(1 - p * (1 - q)))
-  optimize(nll, c(1e-9, 1 - 1e-9))$minimum
-}
-estimate <- function(dd, q, shrink = 1) {
-  qi <- shrink * ifelse(dd$n_gauges <= length(q), q[pmin(dd$n_gauges, length(q))], 0)
-  out <- c(all = mle_pi(dd$hit, qi))
-  for (cl in c("0.3-1 m", ">= 1 m")) out[cl] <- mle_pi(dd$hit[dd$fc_class == cl], qi[dd$fc_class == cl])
-  out
-}
 
 ev <- sort(unique(d$event_id)); idx <- split(seq_len(nrow(d)), factor(d$event_id, levels = ev))
 sev <- sort(unique(sp$event_id)); sidx <- split(seq_len(nrow(sp)), factor(sp$event_id, levels = sev))
-q_hat <- q_of(seq_len(nrow(sp)))
+q_hat <- q_of(qmat, seq_len(nrow(sp)))
 groups <- c("all", "0.3-1 m", ">= 1 m")
 raw_far <- c(all = 1 - mean(d$hit), sapply(c("0.3-1 m", ">= 1 m"), function(cl) 1 - mean(d$hit[d$fc_class == cl])))
 est <- rbind(uncorrected = raw_far, corrected = 1 - estimate(d, q_hat), corrected_half_q = 1 - estimate(d, q_hat, 0.5))
@@ -78,7 +54,7 @@ bs <- array(NA_real_, c(B, 3, 3))
 for (r in seq_len(B)) {
   rows <- unlist(idx[sample.int(length(ev), replace = TRUE)], use.names = FALSE)
   srows <- unlist(sidx[sample.int(length(sev), replace = TRUE)], use.names = FALSE)
-  db <- d[rows]; qb <- q_of(srows)
+  db <- d[rows]; qb <- q_of(qmat, srows)
   bs[r, 1, ] <- c(1 - mean(db$hit), sapply(c("0.3-1 m", ">= 1 m"), function(cl) 1 - mean(db$hit[db$fc_class == cl])))
   bs[r, 2, ] <- 1 - estimate(db, qb)
   bs[r, 3, ] <- 1 - estimate(db, qb, 0.5)

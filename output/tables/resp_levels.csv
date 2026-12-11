@@ -1,0 +1,27 @@
+fc_class,level,group,n,share,level_label
+0.3-1 m,0,All,43,0.581081081081081,No public action
+0.3-1 m,1,All,10,0.135135135135135,Warning only
+0.3-1 m,2,All,8,0.108108108108108,Coastal or marine restriction
+0.3-1 m,3,All,13,0.175675675675676,Evacuation ordered
+>= 1 m,0,All,3,0.136363636363636,No public action
+>= 1 m,1,All,6,0.272727272727273,Warning only
+>= 1 m,2,All,3,0.136363636363636,Coastal or marine restriction
+>= 1 m,3,All,10,0.454545454545455,Evacuation ordered
+0.3-1 m,0,National warning centre,8,0.333333333333333,No public action
+0.3-1 m,1,National warning centre,6,0.25,Warning only
+0.3-1 m,2,National warning centre,3,0.125,Coastal or marine restriction
+0.3-1 m,3,National warning centre,7,0.291666666666667,Evacuation ordered
+>= 1 m,0,National warning centre,1,0.0769230769230769,No public action
+>= 1 m,1,National warning centre,5,0.384615384615385,Warning only
+>= 1 m,2,National warning centre,1,0.0769230769230769,Coastal or marine restriction
+>= 1 m,3,National warning centre,6,0.461538461538462,Evacuation ordered
+0.3-1 m,0,PTWC international product,35,0.714285714285714,No public action
+0.3-1 m,1,PTWC international product,4,0.0816326530612245,Warning only
+0.3-1 m,2,PTWC international product,5,0.102040816326531,Coastal or marine restriction
+0.3-1 m,3,PTWC international product,5,0.102040816326531,Evacuation ordered
+>= 1 m,0,PTWC international product,2,0.333333333333333,No public action
+>= 1 m,1,PTWC international product,1,0.166666666666667,Warning only
+>= 1 m,3,PTWC international product,3,0.5,Evacuation ordered
+0.3-1 m,3,U.S. (PTWC domestic),1,1,Evacuation ordered
+>= 1 m,2,U.S. (PTWC domestic),2,0.666666666666667,Coastal or marine restriction
+>= 1 m,3,U.S. (PTWC domestic),1,0.333333333333333,Evacuation ordered

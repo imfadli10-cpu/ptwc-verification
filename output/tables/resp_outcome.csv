@@ -1,0 +1,7 @@
+fc_class,status,n,evacuated,restricted_or_evacuated,any_action,self_evacuation,national_no_alert
+0.3-1 m,no gauge record,33,1,2,7,4,3
+0.3-1 m,observed < 0.3 m,33,8,11,16,1,1
+0.3-1 m,observed >= 0.3 m,8,4,8,8,0,0
+>= 1 m,no gauge record,5,1,1,3,0,0
+>= 1 m,observed < 0.3 m,5,0,2,5,0,0
+>= 1 m,observed >= 0.3 m,12,9,10,11,0,1

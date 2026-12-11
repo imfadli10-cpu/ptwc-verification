@@ -32,10 +32,12 @@ Run every script from the project root folder, in this order:
 | `R/06_rq3_sampling_correction.R` | RQ3: false alarm ratio corrected for gauge sampling | `output/tables/rq3_*.csv` |
 | `R/07_rq4_sensitivity.R` | RQ4: sensitivity analyses | `output/tables/rq4_*.csv` |
 | `R/08_fig_map.R` to `R/11_fig_rq4.R` | Figures 1 to 4 | `output/figures/` |
+| `R/12_responses.R` | RQ5: documented public responses and expected unnecessary actions | `output/tables/resp_*.csv` |
+| `R/13_fig_responses.R` | Figure 5 | `output/figures/fig5_responses.*` |
 
 `R/functions_regions.R` assigns locations to PTWC forecast regions and ocean basins,
-`R/functions_scores.R` holds the verification scores and `R/functions_plot.R` the
-figure style. All bootstrap procedures use 10,000 resamples of events and fixed
+`R/functions_scores.R` holds the verification scores, `R/functions_correction.R` the
+gauge-sampling correction and `R/functions_plot.R` the figure style. All bootstrap procedures use 10,000 resamples of events and fixed
 seeds; every script gives identical outputs when run again.
 
 ## Data in this archive
@@ -45,6 +47,14 @@ search of tsunami.gov does not always return the same list of messages.
 `data/raw/ncei/` contains the NCEI API responses. `data/processed/` contains the
 processed tables, so scripts 04 to 11 can be run without downloading anything.
 The Natural Earth files are downloaded by the scripts when needed.
+
+`data/review/response_review.csv` is the documentary review of public responses: for
+every event x region pair with a first forecast of 0.3 m or more, one row per
+documented action (evacuation, coastal or marine restriction, warning, explicit
+national decision not to alert, self-evacuation) with the acting authority, a short
+description and the source URL. Pairs for which no record was found are coded
+`not_found`, regions without a permanent civilian population `uninhabited`. Sources
+were consulted in November and December 2026.
 
 ## License
 
